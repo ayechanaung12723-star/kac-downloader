@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>KAC Downloader</title>
+</head>
+<body>
+
+<h2>KAC Downloader</h2>
+
+<input type="text" id="url" placeholder="Paste video link" style="width:300px;">
+<br><br>
+
+<input type="text" id="key" placeholder="Enter PRO key (optional)" style="width:300px;">
+<br><br>
+
+<button onclick="download()">Download</button>
+<button onclick="checkKey()">Check Key</button>
+
+<p id="result"></p>
+
+<script>
+async function download() {
+    let url = document.getElementById("url").value;
+    let key = document.getElementById("key").value;
+
+    if (!url) {
+        document.getElementById("result").innerText = "Please enter a URL";
+        return;
+    }
+
+    document.getElementById("result").innerText = "Downloading...";
+
+    try {
+        let res = await fetch("/download", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({url, key})
+        });
+
+        let data = await res.json();
+
+        if (data.status === "success") {
+            document.getElementById("result").innerText =
+                "✅ Downloaded: " + data.file + " (" + data.type + ")";
+        } else {
+            document.getElementById("result").innerText =
+                "❌ Error: " + data.message + " (" + data.type + ")";
+        }
+
+    } catch (err) {
+        document.getElementById("result").innerText = "Server error!";
+    }
+}
+
+async function checkKey() {
+    let key = document.getElementById("key").value;
+
+    let res = await fetch("/check_key", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({key})
+    });
+
+    let data = await res.json();
+
+    document.getElementById("result").innerText =
+        "Key Status: " + data.type;
+}
+</script>
+
+</body>
+</html>
